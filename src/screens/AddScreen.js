@@ -1,0 +1,55 @@
+import React, { useState } from "react";
+import { View, Text, TextInput, Button, ScrollView, ActivityIndicator } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { colors } from "../theme";
+import { fetchVehicle } from "../api";
+import { Card } from "../components/Card";
+
+export default function AddScreen() {
+  const [vrm, setVrm] = useState("YK23UWD");
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState(null);
+  const [err, setErr] = useState("");
+
+  async function decode() {
+    setLoading(true); setErr(""); setResult(null);
+    try { setResult(await fetchVehicle(vrm)); }
+    catch (e) { setErr(String(e?.message || e)); }
+    finally { setLoading(false); }
+  }
+
+  return (
+    <SafeAreaView edges={["top","left","right"]} style={{ flex:1, backgroundColor: colors.bg }}>
+      <ScrollView
+        style={{ flex:1 }}
+        contentContainerStyle={{ padding:16, paddingBottom:28 }}
+        contentInsetAdjustmentBehavior="automatic"
+      >
+        <Card title="Enter Plate">
+          <View style={{ flexDirection:"row", gap:10, alignItems:"center" }}>
+            <TextInput value={vrm} onChangeText={setVrm} autoCapitalize="characters"
+              placeholder="Plate (e.g., MC08YSA)"
+              style={{ flex:1, borderWidth:1, borderColor:"#e5e7eb", borderRadius:12, paddingHorizontal:12, height:44 }} />
+          </View>
+          <View style={{ height:10 }} />
+          <Button title="Decode" onPress={decode} />
+          {loading ? <ActivityIndicator style={{ marginTop:12 }}/> : null}
+          {err ? <Text style={{ color:"red", marginTop:8 }}>{err}</Text> : null}
+          {result ? <Text selectable style={{ marginTop:12 }}>{JSON.stringify(result,null,2)}</Text> : null}
+        </Card>
+
+        <Card title="Manual Select">
+          <Text>Pick Make → Model → Year → Trim</Text>
+          <View style={{ height:8 }} />
+          <Button title="Open Picker" onPress={()=>{}} />
+        </Card>
+
+        <Card title="Scan with Camera">
+          <Text>Open camera and take a photo; OCR номера добавим позже.</Text>
+          <View style={{ height:8 }} />
+          <Button title="Open Camera" onPress={()=>{}} />
+        </Card>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
