@@ -1,15 +1,20 @@
 import React, { useState } from "react";
 import { View, Text, ActivityIndicator, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useRoute } from "@react-navigation/native";
 import { useVehicle } from "../hooks/useVehicle";
 import { colors } from "../theme";
 import { Card } from "../components/Card";
 import { Segmented } from "../components/Segmented";
+import VehicleHeaderMinimal from "../components/VehicleHeaderMinimal";
 
 export default function AutoScreen() {
+
+  const navigation = useNavigation();
+  const route = useRoute();
   const { norm, loading, err } = useVehicle();
-  const [unit, setUnit] = useState("Year");
+  const derivedVehicle = route?.params?.vehicle ?? norm?.raw ?? null;
+const [unit, setUnit] = useState("Year");
   const nav = useNavigation();
 
   return (
@@ -19,7 +24,23 @@ export default function AutoScreen() {
         contentContainerStyle={{ padding:16, paddingBottom: 28 }}
         contentInsetAdjustmentBehavior="automatic"
       >
-        {/* Верхняя карточка: тап => полный экран */}
+        {derivedVehicle && (
+  <VehicleHeaderMinimal
+    make={derivedVehicle?.make}
+    model={derivedVehicle?.model}
+    vrm={derivedVehicle?.vrm}
+    onPress={() => navigation.navigate("VehicleDetails", { vehicle: derivedVehicle })}
+  />
+)}
+{derivedVehicle && (
+  <VehicleHeaderMinimal
+    make={derivedVehicle?.make}
+    model={derivedVehicle?.model}
+    vrm={derivedVehicle?.vrm}
+    onPress={() => navigation.navigate("VehicleDetails", { vehicle: derivedVehicle })}
+  />
+)}
+{/* Верхняя карточка: тап => полный экран */}
         <Card onPress={()=> nav.navigate("VehicleDetails", { vehicle: norm.raw, title: norm.title })}>
           <View style={{ flexDirection:"row", justifyContent:"space-between" }}>
             <View style={{ flex:1, paddingRight:12 }}>
